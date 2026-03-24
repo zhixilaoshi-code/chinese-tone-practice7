@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinyin Master</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&family=Zilla+Slab:wght@500;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background: #f8fafc; }
+        .pinyin-font { font-family: 'Zilla Slab', serif; }
+        .recording-pulse { animation: pulse 1.5s infinite; }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .accuracy-bar { transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .accuracy-high { background: linear-gradient(90deg, #10b981 0%, #059669 100%); }
+        .accuracy-medium { background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); }
+        .accuracy-low { background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%); }
+    </style>
+</head>
+<body class="h-full">
+    <div id="app-wrapper" class="min-h-full flex flex-col bg-slate-50">
+        <header class="bg-white border-b px-6 py-4 sticky top-0 z-10">
+            <div class="max-w-4xl mx-auto flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800">Pinyin Master</h1>
+                    <p class="text-sm text-slate-500">성조와 발음을 마스터하세요</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl mx-auto w-full p-4 md:p-8 space-y-8">
+            <section class="bg-white rounded-3xl shadow-lg border overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3">
+                    <div class="p-8 bg-slate-50 border-r space-y-6">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">성모 선택</label>
+                            <select id="initial-select" class="w-full border rounded-xl px-4 py-3 outline-none">
+                                <option value="">무성(모음만)</option>
+                                <option value="b">b (ㅂ)</option><option value="p">p (ㅍ)</option>
+                                <option value="m">m (ㅁ)</option><option value="f">f (ㅎ)</option>
+                                <option value="d">d (ㄷ)</option><option value="t">t (ㅌ)</option>
+                                <option value="n">n (ㄴ)</option><option value="l">l (ㄹ)</option>
+                                <option value="g">g (ㄱ)</option><option value="k">k (ㅋ)</option>
+                                <option value="h">h (ㅎ)</option><option value="j">j (ㅈ)</option>
+                                <option value="q">q (ㅊ)</option><option value="x">x (ㅅ)</option>
+                                <option value="zh">zh (ㅈ-권설)</option><option value="ch">ch (ㅊ-권설)</option>
+                                <option value="sh">sh (ㅅ-권설)</option><option value="r">r (ㄹ-권설)</option>
+                                <option value="z">z (ㅈ-치)</option><option value="c">c (ㅊ-치)</option>
+                                <option value="s">s (ㅅ-치)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">운모 선택</label>
+                            <select id="final-select" class="w-full border rounded-xl px-4 py-3 outline-none">
+                                <option value="a">a (아)</option><option value="o">o (오)</option>
+                                <option value="e">e (으/어)</option><option value="i">i (이)</option>
+                                <option value="u">u (우)</option><option value="ü">ü (위)</option>
+                                <option value="ai">ai (아이)</option><option value="an">an (안)</option>
+                                <option value="ang">ang (앙)</option><option value="eng">eng (엉)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">성조 선택</label>
+                            <div class="grid grid-cols-4 gap-2" id="tone-btns">
+                                <button onclick="setTone(1)" data-tone="1" class="tone-btn py-3 rounded-xl border-2 font-bold">1성</button>
+                                <button onclick="setTone(2)" data-tone="2" class="tone-btn py-3 rounded-xl border-2 font-bold">2성</button>
+                                <button onclick="setTone(3)" data-tone="3" class="tone-btn py-3 rounded-xl border-2 font-bold">3성</button>
+                                <button onclick="setTone(4)" data-tone="4" class="tone-btn py-3 rounded-xl border-2 font-bold">4성</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 p-8 flex flex-col items-center justify-center space-y-8 min-h-[450px]">
+                        <div class="text-center">
+                            <div id="pinyin-display" class="pinyin-font text-9xl font-bold text-indigo-600 leading-none">ā</div>
+                            <div id="pinyin-description" class="mt-6 text-slate-500 text-lg">높고 평평한 소리</div>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <button id="btn-record" class="w-20 h-20 flex items-center justify-center bg-rose-500 text-white rounded-full shadow-xl transition-all active:scale-95">
+                                <i data-lucide="mic" class="w-10 h-10"></i>
+                            </button>
+                            <button id="btn-play-mine" disabled class="w-16 h-16 flex items-center justify-center bg-slate-200 text-slate-400 rounded-full cursor-not-allowed">
+                                <i data-lucide="play" class="w-8 h-8"></i>
+                            </button>
+                        </div>
+                        <div id="status-message" class="text-sm font-medium text-slate-600 h-6">조합을 선택하고 녹음해 보세요</div>
+                    </div>
+                </div>
+                <div class="bg-indigo-50 p-4 border-t flex justify-center gap-3">
+                    <button onclick="randomPinyin()" class="px-8 py-3 bg-purple-500 text-white rounded-xl font-bold shadow-md flex items-center gap-2">
+                        <i data-lucide="shuffle"></i> 랜덤 연습
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // 데이터 정의
+        const toneMarks = {
+            'a': ['ā', 'á', 'ǎ', 'à'], 'o': ['ō', 'ó', 'ǒ', 'ò'], 'e': ['ē', 'é', 'ě', 'è'],
+            'i': ['ī', 'í', 'ǐ', 'ì'], 'u': ['ū', 'ú', 'ǔ', 'ù'], 'ü': ['ǖ', 'ǘ', 'ǚ', 'ǜ'],
+            'ai': ['āi', 'ái', 'ǎi', 'ài'], 'an': ['ān', 'án', 'ǎn', 'àn'],
+            'ang': ['āng', 'áng', 'ǎng', 'àng'], 'eng': ['ēng', 'éng', 'ěng', 'èng']
+        };
+        const toneDescriptions = ["높고 평평한 소리", "위로 올라가는 소리", "내려갔다 올라가는 소리", "뚝 떨어지는 소리"];
+        const initialConsonants = ['', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'zh', 'ch', 'sh', 'r', 'z', 'c', 's'];
+        const finals = ['a', 'o', 'e', 'i', 'u', 'ü', 'ai', 'an', 'ang', 'eng'];
+
+        let currentTone = 1;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recordedAudioUrl = null;
+        let isRecording = false;
+
+        // 초기화
+        function init() {
+            lucide.createIcons();
+            setTone(1);
+            
+            // 이벤트 연결
+            document.getElementById('initial-select').onchange = updateDisplay;
+            document.getElementById('final-select').onchange = updateDisplay;
+            document.getElementById('btn-record').onclick = toggleRecording;
+            document.getElementById('btn-play-mine').onclick = () => {
+                if(recordedAudioUrl) new Audio(recordedAudioUrl).play();
+            };
+        }
+
+        function setTone(tone) {
+            currentTone = tone;
+            document.querySelectorAll('.tone-btn').forEach(btn => {
+                if(parseInt(btn.dataset.tone) === tone) {
+                    btn.className = "tone-btn py-3 rounded-xl border-2 font-bold bg-indigo-600 text-white border-indigo-600";
+                } else {
+                    btn.className = "tone-btn py-3 rounded-xl border-2 font-bold bg-white text-slate-600 border-slate-300";
+                }
+            });
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const initial = document.getElementById('initial-select').value;
+            const final = document.getElementById('final-select').value;
+            const marked = toneMarks[final] ? toneMarks[final][currentTone - 1] : final;
+            document.getElementById('pinyin-display').textContent = initial + marked;
+            document.getElementById('pinyin-description').textContent = toneDescriptions[currentTone - 1];
+        }
+
+        function randomPinyin() {
+            document.getElementById('initial-select').value = initialConsonants[Math.floor(Math.random() * initialConsonants.length)];
+            document.getElementById('final-select').value = finals[Math.floor(Math.random() * finals.length)];
+            setTone(Math.floor(Math.random() * 4) + 1);
+            showStatus("새로운 단어가 선택되었습니다!");
+        }
+
+        async function toggleRecording() {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    mediaRecorder.onstop = () => {
+                        recordedAudioUrl = URL.createObjectURL(new Blob(audioChunks));
+                        const playBtn = document.getElementById('btn-play-mine');
+                        playBtn.disabled = false;
+                        playBtn.classList.replace('bg-slate-200', 'bg-amber-500');
+                        playBtn.classList.replace('text-slate-400', 'text-white');
+                        playBtn.classList.remove('cursor-not-allowed');
+                        showStatus("녹음 완료! 재생 버튼을 눌러보세요.");
+                    };
+                    mediaRecorder.start();
+                    isRecording = true;
+                    document.getElementById('btn-record').classList.add('recording-pulse');
+                    showStatus("녹음 중... 다시 누르면 멈춥니다.");
+                } catch(e) { alert("마이크 권한을 허용해주세요."); }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                document.getElementById('btn-record').classList.remove('recording-pulse');
+            }
+        }
+
+        function showStatus(msg) {
+            document.getElementById('status-message').textContent = msg;
+        }
+
+        init();
+    </script>
+</body>
+</html>
